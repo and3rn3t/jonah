@@ -8,7 +8,7 @@ import { StatsDashboard } from '@/components/StatsDashboard'
 import { SwimmingGoals } from '@/components/SwimmingGoals'
 import { SwimmingTimeline } from '@/components/SwimmingTimeline'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { defaultContent, defaultGoals } from '@/content/defaults'
+import { defaultContent } from '@/content/defaults'
 import { useKV } from '@/hooks/useKV'
 import { containerVariants, itemVariants } from '@/lib/motion'
 import type { SiteContent, SwimmingGoal } from '@/lib/types'
@@ -29,7 +29,8 @@ function SectionDivider() {
 
 function App() {
   const [content, setContent] = useKV<SiteContent>('site-content', defaultContent)
-  const [goals] = useKV<SwimmingGoal[]>('swimming-goals', defaultGoals)
+  // No samples here: the section stays hidden until Jonah saves a goal
+  const [goals] = useKV<SwimmingGoal[]>('swimming-goals', [])
 
   return (
     <div className="gradient-mesh min-h-screen">
@@ -48,12 +49,20 @@ function App() {
           favoriteStrokes={content?.favoriteStrokes}
         />
 
-        <SectionDivider />
-        <Section icon={Target} title="Swimming Goals" subtitle="Target times I'm working towards">
-          <motion.div variants={itemVariants}>
-            <SwimmingGoals goals={goals || []} />
-          </motion.div>
-        </Section>
+        {goals.length > 0 && (
+          <>
+            <SectionDivider />
+            <Section
+              icon={Target}
+              title="Swimming Goals"
+              subtitle="Target times I'm working towards"
+            >
+              <motion.div variants={itemVariants}>
+                <SwimmingGoals goals={goals} />
+              </motion.div>
+            </Section>
+          </>
+        )}
 
         <SectionDivider />
         <Section

@@ -59,3 +59,16 @@ const fallbackStyle: SocialPlatformStyle = {
 
 export const getSocialPlatformStyle = (platform: string): SocialPlatformStyle =>
   platformStyles[platform] ?? fallbackStyle
+
+/**
+ * The address to link to, or null when there is none to use. Only https is allowed, because an
+ * address such as `javascript:...` would run code when a visitor clicks it.
+ */
+export const getSocialUrl = (url?: string): string | null => {
+  try {
+    const parsed = new URL(url?.trim() ?? '')
+    return parsed.protocol === 'https:' ? parsed.href : null
+  } catch {
+    return null
+  }
+}

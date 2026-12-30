@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import { TabsContent } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { formatDay, toDateInputValue, today } from '@/lib/dates'
 import type { TimelineEvent } from '@/lib/types'
 import type { ContentTabProps } from '@/components/admin/types'
 
@@ -20,7 +21,7 @@ export function TimelineTab({ content, setContent }: ContentTabProps) {
   const addTimelineEvent = () => {
     const newEvent: TimelineEvent = {
       id: Date.now().toString(),
-      date: Date.now(),
+      date: today(),
       eventType: 'personal-best',
       title: '',
       stroke: '',
@@ -78,7 +79,7 @@ export function TimelineTab({ content, setContent }: ContentTabProps) {
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2">
                       <CalendarBlank size={20} weight="duotone" className="text-accent" />
-                      <h4 className="font-semibold">{new Date(event.date).toLocaleDateString()}</h4>
+                      <h4 className="font-semibold">{formatDay(event.date)}</h4>
                     </div>
                     <Button
                       variant="destructive"
@@ -123,7 +124,7 @@ export function TimelineTab({ content, setContent }: ContentTabProps) {
                       <Label>Date</Label>
                       <Input
                         type="date"
-                        value={new Date(event.date).toISOString().split('T')[0]}
+                        value={toDateInputValue(event.date)}
                         onChange={(e) =>
                           updateTimelineEvent(event.id, 'date', new Date(e.target.value).getTime())
                         }

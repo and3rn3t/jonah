@@ -28,6 +28,8 @@ export interface SocialLink {
   name: string
   platform: string
   username: string
+  /** https address of the profile; the page hides the link until there is one */
+  url?: string
 }
 
 export interface Profile {

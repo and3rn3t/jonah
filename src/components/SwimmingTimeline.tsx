@@ -2,8 +2,8 @@ import { motion } from 'motion/react'
 import { Trophy, TrendUp, MapPin, Medal, Timer, CalendarBlank } from '@phosphor-icons/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { formatDay } from '@/lib/dates'
 import type { TimelineEvent } from '@/lib/types'
-import { format } from 'date-fns'
 
 interface SwimmingTimelineProps {
   events: TimelineEvent[]
@@ -153,7 +153,11 @@ export function SwimmingTimeline({ events }: SwimmingTimelineProps) {
                           className="text-muted-foreground hidden sm:block"
                         />
                         <span className="text-muted-foreground text-sm">
-                          {format(new Date(event.date), 'MMM d, yyyy')}
+                          {formatDay(event.date, {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
                         </span>
                       </div>
                       <CardTitle className="mb-2 text-lg sm:text-xl">{event.title}</CardTitle>

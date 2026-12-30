@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Target, TrendUp, CheckCircle, Clock } from '@phosphor-icons/react'
+import { daysUntil, formatDay } from '@/lib/dates'
 import type { SwimmingGoal } from '@/lib/types'
 import { motion } from 'motion/react'
 
@@ -35,10 +36,8 @@ export function SwimmingGoals({ goals }: SwimmingGoalsProps) {
 
   const isDeadlineClose = (deadline?: string): boolean => {
     if (!deadline) return false
-    const deadlineDate = new Date(deadline)
-    const now = new Date()
-    const daysUntil = Math.ceil((deadlineDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    return daysUntil <= 30 && daysUntil > 0
+    const daysLeft = daysUntil(deadline)
+    return daysLeft <= 30 && daysLeft > 0
   }
 
   const activeGoals = goals.filter((g) => !g.achieved)
@@ -121,7 +120,7 @@ export function SwimmingGoals({ goals }: SwimmingGoalsProps) {
                       {goal.deadline && (
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
                           <Clock size={16} />
-                          <span>Deadline: {new Date(goal.deadline).toLocaleDateString()}</span>
+                          <span>Deadline: {formatDay(goal.deadline)}</span>
                         </div>
                       )}
 
