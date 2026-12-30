@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select'
 import { TabsContent } from '@/components/ui/tabs'
 import type { ContentTabProps } from '@/components/admin/types'
+import { getSocialUrl } from '@/lib/social'
 
 export function SocialTab({ content, setContent }: ContentTabProps) {
   const addSocialLink = () => {
@@ -101,6 +102,25 @@ export function SocialTab({ content, setContent }: ContentTabProps) {
                     placeholder="@username"
                   />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={`social-url-${index}`}>Profile address</Label>
+                <Input
+                  id={`social-url-${index}`}
+                  type="url"
+                  value={link.url || ''}
+                  onChange={(e) => updateSocialLink(index, 'url', e.target.value)}
+                  placeholder="https://"
+                  aria-describedby={`social-url-help-${index}`}
+                />
+                {!getSocialUrl(link.url) && (
+                  <p id={`social-url-help-${index}`} className="text-muted-foreground text-sm">
+                    {link.url
+                      ? "This address won't work. It must start with https://."
+                      : 'Paste the full address of the profile.'}{' '}
+                    Visitors won't see this link until then.
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>

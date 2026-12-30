@@ -28,7 +28,7 @@ Product spec: `PRD.md`; deploy guide: `DEPLOYMENT.md`.
 ```
 src/
   App.tsx               # page composition: loads site-content/swimming-goals, orders sections
-  content/defaults.ts   # defaultContent, defaultGoals (shown until KV has data)
+  content/defaults.ts   # defaultContent (shown until KV has data); goals have no samples
   sections/             # page sections: ProfileHero, AnimeSection, SwimmingSection, AboutSection,
                         # ConnectSection + ContactForm; Section.tsx = shared heading wrapper
   components/           # AdminPanel (unlock + tab shell), PhotoGallery, PoolHeader, StatsDashboard,
@@ -39,8 +39,9 @@ src/
   lib/types.ts          # SiteContent, Profile, Anime, SwimmingAchievement, TimelineEvent,
                         # SwimmingGoal, ContactMessage, SocialLink, Photo
   lib/photos.ts         # compress (WebP, max 1600px) + upload/delete gallery images in R2
+  lib/dates.ts          # calendar days (meets, deadlines): stored as midnight UTC, shown in UTC
   lib/motion.ts         # shared containerVariants / itemVariants
-  lib/social.ts         # social platform → icon + brand colors
+  lib/social.ts         # social platform → icon + brand colors; https check for link addresses
   main.css, index.css   # Tailwind 4 theme (@theme), light/.dark CSS variables, custom utilities
 functions/api/          # Pages Functions: kv/[key].ts backs useKV, messages.ts takes the contact form
 functions/_lib/         # shared json() / isAdmin() helpers (no routes)

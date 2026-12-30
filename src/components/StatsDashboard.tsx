@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TrendDown, Trophy, Target, Timer, Flame } from '@phosphor-icons/react'
+import { formatDay, toDateInputValue } from '@/lib/dates'
 import type { TimelineEvent } from '@/lib/types'
 import { motion } from 'motion/react'
 
@@ -120,8 +121,7 @@ export function StatsDashboard({ events }: StatsDashboardProps) {
     const monthMap = new Map<string, { events: number; pbs: number }>()
 
     events.forEach((event) => {
-      const date = new Date(event.date)
-      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+      const monthKey = toDateInputValue(event.date).slice(0, 7) // 'YYYY-MM'
 
       if (!monthMap.has(monthKey)) {
         monthMap.set(monthKey, { events: 0, pbs: 0 })
@@ -335,7 +335,7 @@ export function StatsDashboard({ events }: StatsDashboardProps) {
                               key={i}
                               className="from-primary to-accent flex-1 rounded-t bg-linear-to-t transition-all hover:opacity-80"
                               style={{ height: `${Math.max(height, 10)}%` }}
-                              title={`${event.time} - ${new Date(event.date).toLocaleDateString()}`}
+                              title={`${event.time} - ${formatDay(event.date)}`}
                             />
                           )
                         })}
@@ -362,8 +362,7 @@ export function StatsDashboard({ events }: StatsDashboardProps) {
               ) : (
                 <div className="space-y-4">
                   {monthlyProgress.map((month, index) => {
-                    const date = new Date(month.month + '-01')
-                    const monthName = date.toLocaleDateString('en-US', {
+                    const monthName = formatDay(`${month.month}-01`, {
                       month: 'long',
                       year: 'numeric',
                     })
@@ -420,7 +419,7 @@ export function StatsDashboard({ events }: StatsDashboardProps) {
                   <div>
                     <p className="font-semibold">{event.stroke}</p>
                     <p className="text-muted-foreground text-sm">
-                      {new Date(event.date).toLocaleDateString('en-US', {
+                      {formatDay(event.date, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',

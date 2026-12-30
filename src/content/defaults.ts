@@ -1,4 +1,4 @@
-import type { SiteContent, SwimmingGoal } from '@/lib/types'
+import type { SiteContent } from '@/lib/types'
 
 export const defaultContent: SiteContent = {
   profile: {
@@ -257,43 +257,3 @@ export const defaultContent: SiteContent = {
     },
   ],
 }
-
-export const defaultGoals: SwimmingGoal[] = [
-  {
-    id: '1',
-    stroke: '50m Freestyle',
-    targetTime: '25.0s',
-    currentBest: '26.1s',
-    deadline: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    notes:
-      'Focus on explosive starts and powerful turns. Need to work on underwater dolphin kicks.',
-    achieved: false,
-  },
-  {
-    id: '2',
-    stroke: '100m Freestyle',
-    targetTime: '56.0s',
-    currentBest: '58.4s',
-    deadline: new Date(Date.now() + 120 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    notes: 'Maintain consistent pace throughout. Breathing pattern every 3 strokes.',
-    achieved: false,
-  },
-  {
-    id: '3',
-    stroke: '100m Butterfly',
-    targetTime: '1:02.0',
-    currentBest: '1:04.8s',
-    notes: 'Working on timing and rhythm. Core strength training 3x per week.',
-    achieved: false,
-  },
-  {
-    id: '4',
-    stroke: '200m Freestyle',
-    targetTime: '2:00.0',
-    currentBest: '2:05.3s',
-    deadline: new Date(Date.now() + 150 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    notes:
-      'Build endurance with longer training sets. Target sub-2 minute by summer championships.',
-    achieved: false,
-  },
-]
