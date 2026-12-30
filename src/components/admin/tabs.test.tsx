@@ -42,6 +42,14 @@ it('gives a new event the local day in the evening, and the heading agrees with 
   expect(screen.getByText('12/1/2024')).toBeDefined()
 })
 
+it('keeps the saved day when the date box is cleared', () => {
+  const event = { ...defaultContent.timeline![0], date: Date.UTC(2024, 11, 1) }
+  render(<Panel tab="timeline" start={{ ...defaultContent, timeline: [event] }} />)
+  fireEvent.change(dateBox(), { target: { value: '' } })
+  expect(dateBox().value).toBe('2024-12-01')
+  expect(screen.getByText('12/1/2024')).toBeDefined()
+})
+
 it('explains an address that is not https', () => {
   const link = { name: 'X', platform: 'Twitch', username: 'x' }
   render(<Panel tab="social" start={{ ...defaultContent, socialLinks: [link] }} />)

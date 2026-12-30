@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { motion } from 'motion/react'
-import { ChartBar, ChartLineUp, Images, Target } from '@phosphor-icons/react'
+import { ArrowClockwise, ChartBar, ChartLineUp, Images, Target } from '@phosphor-icons/react'
+import { ErrorBoundary } from 'react-error-boundary'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { PhotoGallery } from '@/components/PhotoGallery'
 import { PoolHeader } from '@/components/PoolHeader'
@@ -25,6 +27,22 @@ const AdminPanel = lazy(() =>
 
 function SectionDivider() {
   return <Separator className="mx-auto max-w-6xl" />
+}
+
+// Takes the place of the admin button. React keeps a failed lazy import, so only a reload helps.
+function AdminUnavailable() {
+  return (
+    <Button
+      variant="outline"
+      size="icon"
+      className="fixed right-6 bottom-6 z-50 h-14 w-14 rounded-full"
+      aria-label="The admin panel stopped working. Reload the page."
+      title="The admin panel stopped working. Reload the page."
+      onClick={() => window.location.reload()}
+    >
+      <ArrowClockwise size={24} weight="bold" />
+    </Button>
+  )
 }
 
 function App() {
@@ -109,15 +127,17 @@ function App() {
       </motion.div>
 
       {content && (
-        <Suspense
-          fallback={
-            <div className="bg-card fixed right-4 bottom-4 rounded-lg p-4 shadow-lg">
-              Loading admin...
-            </div>
-          }
-        >
-          <AdminPanel content={content} onContentUpdate={setContent} />
-        </Suspense>
+        <ErrorBoundary FallbackComponent={AdminUnavailable}>
+          <Suspense
+            fallback={
+              <div className="bg-card fixed right-4 bottom-4 rounded-lg p-4 shadow-lg">
+                Loading admin...
+              </div>
+            }
+          >
+            <AdminPanel content={content} onContentUpdate={setContent} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   )
