@@ -6,6 +6,5 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 
-# Vite emits content-hashed filenames, so these never change
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# No long cache for /assets/*: right after a deploy, Cloudflare can answer a request for a new file
+# with the home page, and browsers would keep that wrong answer. By default they check each time.

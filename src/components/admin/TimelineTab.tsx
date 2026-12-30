@@ -125,9 +125,11 @@ export function TimelineTab({ content, setContent }: ContentTabProps) {
                       <Input
                         type="date"
                         value={toDateInputValue(event.date)}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          // Empty while a date is cleared or half typed: keep the saved day
+                          if (!e.target.value) return
                           updateTimelineEvent(event.id, 'date', new Date(e.target.value).getTime())
-                        }
+                        }}
                       />
                     </div>
                     <div className="space-y-2">
