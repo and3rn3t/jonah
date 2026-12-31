@@ -1,6 +1,6 @@
 # Jonah - Personal Portfolio
 
-A vibrant personal portfolio web application showcasing anime favorites and swimming achievements. Built with React and TypeScript, deployed to Cloudflare Pages (started from the GitHub Spark template).
+A vibrant personal portfolio web application showcasing anime favorites and swimming achievements. Built with React and TypeScript, deployed to Cloudflare (started from the GitHub Spark template).
 
 ## Features
 
@@ -23,8 +23,8 @@ A vibrant personal portfolio web application showcasing anime favorites and swim
 | Styling | Tailwind CSS 4 |
 | UI Components | Radix UI + shadcn/ui |
 | Animations | Motion (`motion/react`) |
-| Hosting | Cloudflare Pages |
-| State | `useKV` (localStorage cache + Cloudflare KV via `functions/api/kv/`) |
+| Hosting | Cloudflare Worker, deployed with `cf` |
+| State | `useKV` (localStorage cache + Cloudflare KV via `worker/kv.ts`) |
 
 ## Getting Started
 
@@ -123,7 +123,7 @@ Recommended extensions are listed in [.vscode/extensions.json](.vscode/extension
 
 ## Deployment
 
-Hosted on Cloudflare Pages with content stored in Cloudflare KV. See [DEPLOYMENT.md](DEPLOYMENT.md).
+Hosted on a Cloudflare Worker with content stored in Cloudflare KV. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Contributing
 

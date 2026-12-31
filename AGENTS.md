@@ -10,7 +10,7 @@
 Personal portfolio site for a teenager, showcasing anime favorites and swimming
 achievements (timeline, goals, stats, photo gallery) with a password-protected admin panel
 for editing content. Started from the GitHub Spark template; now deployed to
-**Cloudflare Pages** at `jonahanderson.us`, with content persisted in Cloudflare KV.
+a **Cloudflare Worker** at `jonahanderson.us`, with content persisted in Cloudflare KV.
 Product spec: `PRD.md`; deploy guide: `DEPLOYMENT.md`.
 
 ## Stack
@@ -18,10 +18,10 @@ Product spec: `PRD.md`; deploy guide: `DEPLOYMENT.md`.
 - React 19 + TypeScript 6 + Vite 7 (SWC), Tailwind CSS 4, Radix/shadcn UI
   (`src/components/ui/`), Motion (`motion/react`), Phosphor/Lucide icons
 - **npm** (`package-lock.json`), Node `24.22.0` (`.nvmrc`)
-- Cloudflare Pages Functions bound to KV namespace `SITE_KV` (`wrangler.toml`, project
-  `jonah-portfolio`): `functions/api/kv/[key].ts` (GET/PUT) and `functions/api/messages.ts`
-  (POST contact form); gallery images in R2 bucket `PHOTOS` via `functions/api/photos/[id].ts`;
-  shared helpers in `functions/_lib/http.ts`
+- Cloudflare Worker `jonah-site` (`cloudflare.config.ts`, deployed with `cf`) bound to KV namespace
+  `SITE_KV`: `worker/kv.ts` (GET/PUT) and `worker/messages.ts` (POST contact form); gallery images
+  in R2 bucket `PHOTOS` via `worker/photos.ts`; routes in `worker/index.ts`, shared helpers in
+  `worker/http.ts`
 
 ## Layout
 
@@ -43,28 +43,29 @@ src/
   lib/motion.ts         # shared containerVariants / itemVariants
   lib/social.ts         # social platform → icon + brand colors; https check for link addresses
   main.css, index.css   # Tailwind 4 theme (@theme), light/.dark CSS variables, custom utilities
-functions/api/          # Pages Functions: kv/[key].ts backs useKV, messages.ts takes the contact form
-functions/_lib/         # shared json() / isAdmin() helpers (no routes)
+worker/                 # answers /api/*: index.ts picks the handler, kv.ts backs useKV, messages.ts takes the
+                        # contact form, photos.ts serves the gallery, http.ts has json() / isAdmin()
 ```
 
 ## Commands
 
 ```bash
 npm install
-npm run dev            # Vite, port 5000 (no Functions: useKV falls back to localStorage)
+npm run dev            # Vite, port 5000, with the Worker and an empty local KV and R2 (put ADMIN_TOKEN in
+                       # .dev.vars to unlock the admin panel)
 npm run lint           # eslint (lint:fix to autofix)
-npm run typecheck      # tsc for src/, functions/ and tests/
-npm run format:check   # prettier for src/, functions/, tests/ (format to write)
+npm run typecheck      # tsc for src/, worker/ and tests/
+npm run format:check   # prettier for src/, worker/, tests/ (format to write)
 npm test               # vitest run (test:watch for watch mode)
 npm run build          # tsc -b --noCheck && vite build — doesn't type-check; run typecheck too
-npm run pages:dev      # wrangler pages dev dist --kv SITE_KV --r2 PHOTOS (Functions locally, after build;
-                       # needs ADMIN_TOKEN in .dev.vars to unlock the admin panel)
+npm run preview        # serve the last build the way Cloudflare does
+npx cf deploy --dry-run  # check a deploy without sending anything
 ```
 
 CI (`ci.yml`) runs `npm run lint && npm run typecheck && npm run format:check && npm test && npm run build`.
 
 Tests (Vitest):
-- `tests/functions/*.test.ts`: Pages Functions handlers called directly with in-memory KV/R2
+- `tests/worker/*.test.ts`: the Worker's handlers called directly with in-memory KV/R2
   fakes from `tests/support/cloudflare.ts` (Node env; `tests/support/setup.ts` polyfills the
   Workers-only `crypto.subtle.timingSafeEqual`). Cover auth and validation for any new endpoint.
 - `src/**/*.test.ts(x)`: client code; add `// @vitest-environment jsdom` for hooks/components.
@@ -78,9 +79,9 @@ Tests (Vitest):
 - Persistent data uses `useKV` from **`@/hooks/useKV`** (not `@github/spark/hooks`). Keys:
   `site-content`, `swimming-goals`, `gallery-photos` (public read) and `contact-messages`
   (admin read, `useKV(..., { requiresAuth: true, enabled })`). A new key must be added to
-  the allowlists in `functions/api/kv/[key].ts` or the API returns 404.
-- **Auth**: every PUT and every admin read needs `Authorization: Bearer <ADMIN_TOKEN>` (a Pages
-  secret). The admin panel verifies the typed password against the server and keeps it in
+  the allowlists in `worker/kv.ts` or the API returns 404.
+- **Auth**: every PUT and every admin read needs `Authorization: Bearer <ADMIN_TOKEN>` (a secret
+  on the Worker). The admin panel verifies the typed password against the server and keeps it in
   `sessionStorage` (`src/lib/adminToken.ts`). Visitors never write KV directly: the contact form
   POSTs to `/api/messages`.
 - Theme preference is per-device `localStorage`, not KV.
@@ -103,5 +104,4 @@ Tests (Vitest):
 
 ## Deployment
 
-`npm run deploy` (build + `wrangler pages deploy dist`) or the Cloudflare Pages Git
-integration — see `DEPLOYMENT.md`. Never deploy, commit or push unless explicitly asked.
+`npm run deploy` (build + `cf deploy`), always by hand: a merge deploys nothing. See `DEPLOYMENT.md`. Never deploy, commit or push unless explicitly asked.

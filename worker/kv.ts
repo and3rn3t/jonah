@@ -1,10 +1,8 @@
-// Cloudflare Pages Function for KV storage operations
+// The site's content in KV, Cloudflare's key-value store
 // GET /api/kv/[key] - Retrieve a value (public keys, or admin)
 // PUT /api/kv/[key] - Store a value (admin only)
 
-import { isAdmin, json, type Env } from '../../_lib/http'
-
-type Context = EventContext<Env, 'key', Record<string, unknown>>
+import { isAdmin, json, type Context } from './http'
 
 const PUBLIC_READ_KEYS = new Set(['site-content', 'swimming-goals', 'gallery-photos'])
 const ADMIN_KEYS = new Set([...PUBLIC_READ_KEYS, 'contact-messages'])
@@ -13,7 +11,7 @@ const ADMIN_KEYS = new Set([...PUBLIC_READ_KEYS, 'contact-messages'])
 const MAX_BODY_BYTES = 20 * 1024 * 1024
 
 export const onRequestGet = async (context: Context): Promise<Response> => {
-  const key = context.params.key as string
+  const key = context.params.key
 
   if (!ADMIN_KEYS.has(key)) return json({ error: 'Not found' }, 404)
 
@@ -32,7 +30,7 @@ export const onRequestGet = async (context: Context): Promise<Response> => {
 }
 
 export const onRequestPut = async (context: Context): Promise<Response> => {
-  const key = context.params.key as string
+  const key = context.params.key
 
   if (!ADMIN_KEYS.has(key)) return json({ error: 'Not found' }, 404)
   if (!(await isAdmin(context.request, context.env))) return json({ error: 'Unauthorized' }, 401)

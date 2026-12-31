@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { onRequestDelete, onRequestGet, onRequestPut } from '../../functions/api/photos/[id]'
+import { onRequestDelete, onRequestGet, onRequestPut } from '../../worker/photos'
 import { adminHeaders, createContext, createEnv } from '../support/cloudflare'
 
 type Context = Parameters<typeof onRequestGet>[0]

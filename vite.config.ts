@@ -1,3 +1,4 @@
+import { cloudflare } from '@cloudflare/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react-swc'
 import { defineConfig } from 'vite'
@@ -7,7 +8,9 @@ const projectRoot = process.env.PROJECT_ROOT || import.meta.dirname
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  // The Cloudflare plugin runs and builds the Worker in worker/ next to the site, as cloudflare.config.ts says.
+  // The tests need neither.
+  plugins: [react(), tailwindcss(), ...(process.env.VITEST ? [] : [cloudflare()])],
   resolve: {
     alias: {
       '@': resolve(projectRoot, 'src'),

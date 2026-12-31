@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { onRequestGet, onRequestPut } from '../../functions/api/kv/[key]'
+import { onRequestGet, onRequestPut } from '../../worker/kv'
 import { adminHeaders, createContext, createEnv } from '../support/cloudflare'
 
 type Context = Parameters<typeof onRequestGet>[0]

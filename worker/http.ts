@@ -1,9 +1,17 @@
-// Shared helpers for Pages Functions. Files without onRequest* exports don't create routes.
+// Shared by the files that answer /api/* requests (index.ts picks which).
 
 export interface Env {
+  /** The built site's files. */
+  ASSETS: Fetcher
   SITE_KV: KVNamespace
   PHOTOS: R2Bucket
   ADMIN_TOKEN?: string
+}
+
+export interface Context {
+  request: Request
+  env: Env
+  params: Record<string, string>
 }
 
 export const json = (body: unknown, status = 200, headers: HeadersInit = {}): Response =>
