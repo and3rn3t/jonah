@@ -1,8 +1,6 @@
 // POST /api/messages - Public contact form; appends one message server-side
 
-import { json, type Env } from '../_lib/http'
-
-type Context = EventContext<Env, string, Record<string, unknown>>
+import { json, type Context } from './http'
 
 interface ContactMessage {
   id: string

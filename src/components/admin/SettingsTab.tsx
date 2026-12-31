@@ -19,7 +19,7 @@ export function SettingsTab({ onLock }: SettingsTabProps) {
           <CardDescription>
             The admin password is set on the server. To change it, run{' '}
             <code className="bg-muted rounded px-1.5 py-0.5">
-              wrangler pages secret put ADMIN_TOKEN
+              npx cf workers secrets update ADMIN_TOKEN --worker jonah-site --type secret_text
             </code>
             .
           </CardDescription>

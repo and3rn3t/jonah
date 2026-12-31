@@ -1,17 +1,15 @@
-// Cloudflare Pages Function for gallery images in R2
+// Gallery images in R2, Cloudflare's file storage
 // GET    /api/photos/[id] - Serve an image (public, immutable)
 // PUT    /api/photos/[id] - Upload an image body (admin only)
 // DELETE /api/photos/[id] - Remove an image (admin only)
 
-import { isAdmin, json, type Env } from '../../_lib/http'
-
-type Context = EventContext<Env, 'id', Record<string, unknown>>
+import { isAdmin, json, type Context } from './http'
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 const readId = (context: Context): string | null => {
-  const id = context.params.id as string
+  const id = context.params.id
   return ID_PATTERN.test(id) ? id : null
 }
 

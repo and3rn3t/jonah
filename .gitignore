@@ -30,5 +30,8 @@ pids
 .devcontainer/
 
 
-# Local Pages Function secrets (ADMIN_TOKEN)
+# Local secrets for the Worker (ADMIN_TOKEN)
 .dev.vars
+
+# What cf builds and stores locally
+.cloudflare

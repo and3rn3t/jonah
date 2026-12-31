@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 
-// Workers-only extension used by functions/_lib/http.ts isAdmin(); Node's SubtleCrypto lacks it
+// Workers-only extension used by worker/http.ts isAdmin(); Node's SubtleCrypto lacks it
 const subtle = crypto.subtle as SubtleCrypto & {
   timingSafeEqual?: (a: ArrayBuffer | ArrayBufferView, b: ArrayBuffer | ArrayBufferView) => boolean
 }

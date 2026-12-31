@@ -1,5 +1,5 @@
-// Minimal in-memory stand-ins for the Pages Functions runtime, covering only what functions/ uses.
-import type { Env } from '../../functions/_lib/http'
+// Minimal in-memory stand-ins for the Workers runtime, covering only what worker/ uses.
+import type { Env } from '../../worker/http'
 
 export const ADMIN_TOKEN = 'test-admin-token'
 
@@ -67,7 +67,7 @@ export function createEnv({ adminToken = ADMIN_TOKEN }: { adminToken?: string } 
   return { kv, r2, env }
 }
 
-/** Builds the slice of EventContext the handlers read: request, env and params. */
+/** Builds the context the handlers read: request, env and params. */
 export function createContext<C>(
   env: Env,
   request: Request,

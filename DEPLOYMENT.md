@@ -1,172 +1,69 @@
-# Deploying to Cloudflare Pages
+# Deploying to Cloudflare
 
-This guide walks through deploying the site to Cloudflare Pages with the custom domain `jonahanderson.us`.
+The site runs as a Cloudflare Worker (a small program on Cloudflare) named `jonah-site`, at `jonahanderson.us`.
+`cf` is Cloudflare's command line tool. It comes with `npm install`, and it reads `cloudflare.config.ts`, which has
+the address, the storage the Worker uses, and which addresses run code.
 
-## Prerequisites
+A deploy is always by hand. Merging to `main` changes nothing on the live site.
 
-1. A Cloudflare account
-2. The `jonahanderson.us` domain added to Cloudflare (either registered through Cloudflare or transferred/using Cloudflare DNS)
-3. Node.js 18+ installed
-
-## Setup Steps
-
-### 1. Install Dependencies
+## Deploy
 
 ```bash
 npm install
-```
-
-### 2. Create KV Namespace
-
-First, log in to Wrangler:
-
-```bash
-npx wrangler login
-```
-
-Create the KV namespaces for production and preview:
-
-```bash
-# Create production KV namespace
-npx wrangler kv:namespace create "SITE_KV"
-
-# Create preview KV namespace (for development/preview deployments)
-npx wrangler kv:namespace create "SITE_KV" --preview
-```
-
-Copy the namespace IDs from the output and update `wrangler.toml`:
-
-```toml
-[[kv_namespaces]]
-binding = "SITE_KV"
-id = "YOUR_PRODUCTION_NAMESPACE_ID"
-preview_id = "YOUR_PREVIEW_NAMESPACE_ID"
-```
-
-### 3. Create Cloudflare Pages Project
-
-Option A: Via Dashboard
-
-1. Go to Cloudflare Dashboard → Pages
-2. Click "Create a project" → "Connect to Git"
-3. Select your repository
-4. Configure build settings:
-   - Framework preset: None
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-5. Add environment variable: (none required for basic setup)
-
-Option B: Via CLI (first deployment)
-
-```bash
+npx cf auth login          # once per computer
+npx cf deploy --dry-run    # checks everything and sends nothing
 npm run deploy
 ```
 
-### 4. Configure Custom Domain
+## The first deploy (the move from Cloudflare Pages)
 
-1. Go to Cloudflare Dashboard → Pages → Your Project
-2. Click "Custom domains" tab
-3. Click "Set up a custom domain"
-4. Enter `jonahanderson.us`
-5. Follow the prompts to verify DNS
+The site was a Cloudflare Pages project, `jonah-portfolio`, which `cf` can't deploy. The content, goals, messages and
+photos stay where they are, and the Worker reads the same storage. Two things are different the first time:
 
-If your domain is already on Cloudflare:
+1. **The admin password.** Cloudflare can't copy it over, so it has to be set on the Worker. Put
+   `ADMIN_TOKEN=<the password>` in a file named `.env` (git ignores it), deploy with the command below, then delete the
+   file. A deploy stops when the Worker has no `ADMIN_TOKEN`.
 
-- Cloudflare will automatically add the required CNAME record
+   ```bash
+   npx cf deploy --secrets-file .env
+   ```
 
-If using external DNS:
+2. **The address.** `cf` asks whether to point `jonahanderson.us` at the Worker, because it points at Pages. Say yes,
+   and the Worker serves the site from then on.
 
-- Add a CNAME record pointing to `<project-name>.pages.dev`
+To go back: remove `jonahanderson.us` under the Worker's **Domains** in the Cloudflare dashboard, then set it up again
+under the Pages project's **Custom domains**. The Pages project still has the last version from before the move.
 
-### 5. Bind KV Namespace to Pages
-
-1. Go to Cloudflare Dashboard → Pages → Your Project
-2. Click "Settings" → "Functions"
-3. Under "KV namespace bindings", click "Add binding"
-4. Variable name: `SITE_KV`
-5. Select your KV namespace
-
-### 6. Create the R2 bucket for photos
+## Change the admin password
 
 ```bash
-npx wrangler r2 bucket create jonah-photos
+npx cf workers secrets update ADMIN_TOKEN --worker jonah-site --type secret_text
 ```
 
-Then bind it under Settings → Functions → R2 bucket bindings: variable name `PHOTOS`, bucket
-`jonah-photos` (also declared in `wrangler.toml`). After deploying, open the admin panel →
-Photos → **Move photos** once to move any older base64 photos into R2.
+Nothing about the password is stored in KV, or in the browser beyond the current tab's session.
 
-### 7. Set the admin password
+## Local development
 
-The admin panel unlocks with a server-side secret. Nothing is stored in KV or the browser
-beyond the current tab's session.
-
-```bash
-npx wrangler pages secret put ADMIN_TOKEN --project-name jonah-portfolio
-```
-
-Run the same command again to rotate it. If `ADMIN_TOKEN` is unset, every write is rejected.
-
-### 8. Deploy
-
-```bash
-npm run deploy
-```
-
-## Local Development with KV
-
-To test with local KV storage, put the admin secret in `.dev.vars` (gitignored):
+`npm run dev` runs the site and the Worker together, with empty storage on your computer. To unlock the admin panel
+there, put a password of your own in `.dev.vars` (git ignores it):
 
 ```bash
 echo 'ADMIN_TOKEN=dev-secret' > .dev.vars
-
-# Build first
-npm run build
-
-# Run with local KV simulation
-npm run pages:dev
 ```
 
-## Continuous Deployment
+## Storage
 
-Once connected to Git, Cloudflare Pages will automatically deploy when you push to:
+Both exist already. These are the commands for a fresh account. Put the new KV id in `cloudflare.config.ts`.
 
-- `main` branch → Production deployment
-- Other branches → Preview deployments
+```bash
+npx cf kv namespaces create --title SITE_KV      # content, goals, photo list, contact messages
+npx cf r2 buckets create --name jonah-photos     # gallery images
+```
 
-## Environment Variables
-
-If you need environment variables, add them in:
-
-1. Cloudflare Dashboard → Pages → Your Project → Settings → Environment variables
+If the gallery still holds older photos inside KV, open the admin panel → Photos → **Move photos** once.
 
 ## Troubleshooting
 
-### KV not working
-
-- Ensure the KV namespace is bound in Pages settings
-- Check that the binding name is exactly `SITE_KV`
-
-### Custom domain not working
-
-- Verify DNS propagation: `dig jonahanderson.us`
-- Ensure SSL/TLS is set to "Full" or "Full (strict)" in Cloudflare
-
-### Build failures
-
-- Check build logs in Cloudflare Dashboard
-- Ensure all dependencies are in `package.json`
-
-## File Structure
-
-```
-├── functions/
-│   └── api/
-│       ├── kv/
-│       │   └── [key].ts    # KV API: public GET allowlist, admin-only PUT
-│       ├── messages.ts     # POST contact form (server-side append, rate-limited)
-│       └── photos/
-│           └── [id].ts     # Gallery images in R2: public GET, admin PUT/DELETE
-├── wrangler.toml           # Cloudflare configuration
-└── dist/                   # Build output (deployed)
-```
+- **What is live:** `npx cf workers deployments list --worker jonah-site`
+- **What the Worker logs right now:** `npx cf observability tail --worker jonah-site`
+- **The build fails:** run `npm run build`, which shows the same error.

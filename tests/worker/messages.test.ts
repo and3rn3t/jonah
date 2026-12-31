@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { onRequestPost } from '../../functions/api/messages'
+import { onRequestPost } from '../../worker/messages'
 import { createContext, createEnv } from '../support/cloudflare'
 
 type Context = Parameters<typeof onRequestPost>[0]
