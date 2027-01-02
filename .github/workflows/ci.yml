@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths-ignore: ['**.md', '.github/ISSUE_TEMPLATE/**']
+  # Always, also for docs: a required check that never starts blocks the merge.
   pull_request:
     branches: [main]
-    paths-ignore: ['**.md', '.github/ISSUE_TEMPLATE/**']
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -20,3 +20,27 @@ jobs:
     uses: and3rn3t/.github/.github/workflows/reusable-node-verify.yml@2ed9a717cdedfdd09cbe1320c0deee33916d1998 # v1
     with:
       command: npm run lint && npm run typecheck && npm run format:check && npm test && npm run build
+
+  # ── The one check that main requires ─────────────────────────
+  # Green when each job passed or had nothing to do, red when one failed or was
+  # cancelled. Require this and not the jobs: GitHub takes a skipped job for a
+  # passed one, also when it was skipped because the job before it failed.
+  result:
+    name: CI result
+    if: always()
+    needs: [quality]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check the job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A required job ended with: $result"; exit 1 ;;
+            esac
+          done
